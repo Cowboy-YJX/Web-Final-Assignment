@@ -17,10 +17,11 @@ import three from '@assets/photos/covers/video-03.webp'
 import four from '@assets/photos/covers/video-04.webp'
 import five from '@assets/photos/covers/video-05.webp'
 import six from '@assets/photos/covers/video-06.webp'
-
 import tvSrc from '@assets/svg/tv.svg'
 
 import { textEnter, textEnterMask } from '@/utils/aniamtion/enterText'
+
+import type VideoItem from '@/interface/video/VideoItem'
 
 const { isScreen } = storeToRefs(useGloballAnimationStore())
 
@@ -34,11 +35,11 @@ const upArrow = ref<Element | null>(null)
 const upText = ref<HTMLElement | null>(null)
 const tv = ref<Element | null>(null)
 
-const videoItems = [
+const videoItems: VideoItem[] = [
   {
     titleEN: 'Good Night PunPun',
     titleCN: '被挚爱诅咒的一生',
-    imgSrc: one,
+    cover: one,
     videoSrc:
       '//player.bilibili.com/player.html?isOutside=true&aid=113996870981636&bvid=BV1w5KWeVEdJ&cid=28373156439&p=1',
     date: '2025.2',
@@ -46,7 +47,7 @@ const videoItems = [
   {
     titleEN: 'The Legend Of Zelda',
     titleCN: '塞尔达传说:时之笛',
-    imgSrc: two,
+    cover: two,
     videoSrc:
       '//player.bilibili.com/player.html?isOutside=true&aid=117568471829296&bvid=BV1ni4B6jEY3&cid=43376578192&p=1',
     date: '2026.11',
@@ -54,7 +55,7 @@ const videoItems = [
   {
     titleEN: 'In Nolan We Trust',
     titleCN: '诺兰电影混剪',
-    imgSrc: three,
+    cover: three,
     videoSrc:
       '//player.bilibili.com/player.html?isOutside=true&aid=380347744&bvid=BV1xZ4y1Q7bU&cid=475174968&p=1',
     date: '2023.8',
@@ -62,7 +63,7 @@ const videoItems = [
   {
     titleEN: 'Tenet Trailer',
     titleCN: '信条宣传片',
-    imgSrc: four,
+    cover: four,
     videoSrc:
       '//player.bilibili.com/player.html?isOutside=true&aid=884313991&bvid=BV1DK4y1Y7zb&cid=227440980&p=1',
     date: '2022.12',
@@ -70,7 +71,7 @@ const videoItems = [
   {
     titleEN: 'The Climber',
     titleCN: '孤高之人',
-    imgSrc: five,
+    cover: five,
     videoSrc:
       '//player.bilibili.com/player.html?isOutside=true&aid=1052854725&bvid=BV1rH4y1T7Uj&cid=1500240458&p=1',
     date: '2024.4',
@@ -78,7 +79,7 @@ const videoItems = [
   {
     titleEN: 'Space Cowboy',
     titleCN: '星际牛仔',
-    imgSrc: six,
+    cover: six,
     videoSrc:
       '//player.bilibili.com/player.html?isOutside=true&aid=116143415103801&bvid=BV1kcADzvEWr&cid=36371760024&p=1',
     date: '2020.4',
@@ -155,18 +156,20 @@ onMounted(() => {
     })
   }
 
-  // 初始化视频标题
-  videoTitle.forEach((ele) => {
-    gsap.set(ele, {
-      opacity: 0,
+  function init() {
+    videoTitle.forEach((ele) => {
+      gsap.set(ele, {
+        opacity: 0,
+      })
     })
-  })
-  // 初始化视频元素
-  videoItem.forEach((ele) => {
-    gsap.set(ele, {
-      opacity: 0,
+
+    videoItem.forEach((ele) => {
+      gsap.set(ele, {
+        opacity: 0,
+      })
     })
-  })
+  }
+  init()
 
   // 视频元素动画
   videoItem.forEach((ele, index) => {
@@ -182,9 +185,14 @@ onMounted(() => {
       opacity: 1,
       onStart: () => {
         timer = setInterval(() => {
-          const xRandom = (Math.random() - 0.5) * 5
+          const xRandom = (Math.random() - 0.5) * 8
           const yRandom = (Math.random() - 0.5) * 15
           faultText[index]!.style.transform = `translate(${xRandom}%, ${yRandom}%)`
+
+          const x1 = Math.random() * 40
+          const y1 = Math.random() * 35
+          faultText[index]!.style.clipPath =
+            `polygon(${x1}% ${y1}%, ${x1}% ${100 - y1}%, ${100 - x1}% ${100 - y1}%, ${100 - x1}% ${y1}%)`
         }, 30)
       },
     })
@@ -278,6 +286,7 @@ onMounted(() => {
       y: [0, 100, -600],
     },
     ease: EASE.in,
+    duration: DURATION.slow,
   })
   spring.pause(0)
 
@@ -286,8 +295,8 @@ onMounted(() => {
     spring.play()
     gsap.to(window, {
       scrollTo: 0,
-      duration: DURATION.base,
-      delay: DURATION.base,
+      duration: DURATION.slow,
+      delay: 0.5,
       onComplete: () => {
         spring.pause(0)
         hint.play(0)
@@ -351,7 +360,7 @@ onMounted(() => {
             </span>
           </div>
           <img
-            :src="item.imgSrc"
+            :src="item.cover"
             alt=""
             class="absolute top-0 left-0 object-cover w-full h-full video-cover"
           />

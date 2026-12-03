@@ -4,6 +4,8 @@ import { DURATION } from '@animation'
 
 import { onMounted, onUnmounted, ref } from 'vue'
 
+import type PhotoBox from '@/interface/image/PhotoBox'
+
 import imgOne from '@assets/photos/one.jpg'
 import imgTwo from '@assets/photos/two.jpg'
 import imgThree from '@assets/photos/three.jpg'
@@ -16,12 +18,6 @@ import imgNine from '@assets/photos/nine.jpg'
 import imgTen from '@assets/photos/ten.jpg'
 import imgEleven from '@assets/photos/eleven.jpg'
 import imgTwelve from '@assets/photos/twelve.jpg'
-
-type imgAttrib = {
-  img: HTMLImageElement
-  x: number
-  y: number
-}
 
 const imgs: string[] = [
   imgOne,
@@ -50,24 +46,9 @@ const imgs: string[] = [
   imgTwelve,
 ]
 
-const photobox: {
-  img_total: number
-  row_max: number
-  line_max: number
-  img_width: number
-  img_height: number
-  img_margin: number
-  total_width: number
-  total_height: number
-  img_radius: number
-  img_data: imgAttrib[]
-  if_movable: boolean
-} = {
-  // 图片的总数
+const photobox: PhotoBox = {
   img_total: 24,
-  // 图片排列的总列数
   row_max: 6,
-  // 图片排列的总行数
   line_max: 4,
   // 源图片的实际宽高的一半
   img_width: Math.floor(585 / 2),
@@ -85,6 +66,7 @@ const photobox: {
   if_movable: false,
 }
 
+const photoWall = ref<HTMLCanvasElement | null>(null)
 const leftOuter = ref<Element | null>(null)
 const topOuter = ref<Element | null>(null)
 const rightOuter = ref<Element | null>(null)
@@ -112,11 +94,10 @@ function moveMouse(e: Event) {
 }
 
 onMounted(() => {
-  const canvas = document.querySelector<HTMLCanvasElement>('#photo-canvas')
   const currentImg = document.querySelector<HTMLImageElement>('#currentImg')
 
-  if (!canvas) return
   if (!currentImg) return
+  if (!photoWall.value) return
   if (!leftOuter.value) return
   if (!topOuter.value) return
   if (!rightOuter.value) return
@@ -126,13 +107,12 @@ onMounted(() => {
   if (!container.value) return
   if (!icon.value) return
 
-  const content = canvas.getContext('2d')
+  const content = photoWall.value.getContext('2d')
 
   if (!content) return
 
   let mouseX = window.innerWidth / 2
   let mouseY = window.innerHeight / 2
-  let oldDegree = 0
 
   // 初始化
   function init() {
@@ -144,6 +124,10 @@ onMounted(() => {
     resize()
     creat_events()
     creat_img_data()
+
+    gsap.set(photoWall.value, {
+      scale: 1.1,
+    })
   }
 
   const changIcon = gsap.to(icon.value, {
@@ -180,8 +164,8 @@ onMounted(() => {
 
   function resize() {
     // 修改canvas宽高以填充满页面
-    canvas!.width = window.innerWidth
-    canvas!.height = window.innerHeight
+    photoWall.value!.width = window.innerWidth
+    photoWall.value!.height = window.innerHeight
     // 修改canvas宽高之后，画布内容会被清除，故需要调用一次move_imgs函数，重新生成所有图片
     if (photobox.img_data) move_imgs(0, 0)
   }
@@ -238,11 +222,11 @@ onMounted(() => {
   function creat_events() {
     window.addEventListener('resize', resize)
     // 当鼠标按下时，才可以移动所有图片
-    canvas!.addEventListener('mousedown', () => {
+    photoWall.value!.addEventListener('mousedown', () => {
       photobox.if_movable = true
     })
     // 调用check_img函数，获取当前鼠标所指向的图片
-    canvas!.addEventListener('mouseup', (e) => {
+    photoWall.value!.addEventListener('mouseup', (e) => {
       check_img(e.x, e.y)
     })
     // 当鼠标弹起时，图片无法被移动
@@ -264,7 +248,7 @@ onMounted(() => {
   // 移动所有图片
   function move_imgs(x: number, y: number) {
     // 清除content，重新进行绘制
-    content!.clearRect(0, 0, canvas!.width, canvas!.height)
+    content!.clearRect(0, 0, photoWall.value!.width, photoWall.value!.height)
     // 遍历所有图片，对每一张图片进行移动，并进行判断
     photobox.img_data.forEach((img) => {
       img.x += x
@@ -327,32 +311,51 @@ onMounted(() => {
   // 初始化
   init()
 
-  gsap.set(canvas, {
-    scale: 1.1,
-  })
-
   xTo = gsap.quickTo(mouse.value, 'x', { duration: DURATION.fast })
   yTo = gsap.quickTo(mouse.value, 'y', { duration: DURATION.fast })
 
-  const left = gsap.to(leftOuter.value, {
-    left: 0,
-  })
-  const top = gsap.to(topOuter.value, {
-    top: 0,
-  })
-  const right = gsap.to(rightOuter.value, {
-    right: 0,
-  })
-  const bottom = gsap.to(bottomOuter.value, {
-    bottom: 0,
+  const brandCtx = gsap.context((self) => {
+    self.add('brandIn', () => {
+      gsap.to(leftOuter.value, {
+        left: 0,
+      })
+      gsap.to(topOuter.value, {
+        top: 0,
+      })
+      gsap.to(rightOuter.value, {
+        right: 0,
+      })
+      gsap.to(bottomOuter.value, {
+        bottom: 0,
+      })
+    })
+
+    self.add('brandOut', () => {
+      gsap.to(leftOuter.value, {
+        left: -100,
+      })
+      gsap.to(topOuter.value, {
+        top: -100,
+      })
+      gsap.to(rightOuter.value, {
+        right: -100,
+      })
+      gsap.to(bottomOuter.value, {
+        bottom: -100,
+      })
+    })
   })
 
+  let timer: number | null = null
+  let oldDegree = 0
   mouseRotate = (e: Event) => {
+    if (timer) return
+
     const currentX = (e as MouseEvent).clientX
     const currentY = (e as MouseEvent).clientY
 
     const deltaX = currentX - mouseX
-    const deltaY = currentY - mouseY == 0 ? 0.01 : currentY - mouseY
+    const deltaY = currentY - mouseY == 0 ? 0.05 : currentY - mouseY
 
     const newDegree = Math.abs(Math.atan2(deltaX, deltaY) * (180 / Math.PI))
     const deltaDegree = Math.abs(newDegree - oldDegree)
@@ -363,6 +366,10 @@ onMounted(() => {
     oldDegree = newDegree
     mouseX = currentX
     mouseY = currentY
+
+    timer = setTimeout(() => {
+      timer = null
+    }, 100)
   }
 
   const mouseOut = gsap.to(mouse.value, {
@@ -371,29 +378,18 @@ onMounted(() => {
   })
   mouseOut.pause()
 
-  const canvasScale = gsap.to(canvas, {
+  const canvasScale = gsap.to(photoWall.value, {
     scale: 1,
   })
   canvasScale.pause()
 
-  left.pause()
-  top.pause()
-  right.pause()
-  bottom.pause()
-
   inStage = () => {
-    left.play(0)
-    top.play(0)
-    right.play(0)
-    bottom.play(0)
+    brandCtx.brandIn()
     canvasScale.play(0)
   }
 
   outStage = () => {
-    left.reverse()
-    top.reverse()
-    right.reverse()
-    bottom.reverse()
+    brandCtx.brandOut()
     canvasScale.reverse()
     gsap.to(mouse.value, { rotate: 0, duration: DURATION.instant })
   }
@@ -402,7 +398,7 @@ onMounted(() => {
     closeImg()
   })
 
-  canvas.addEventListener('mousedown', inStage)
+  photoWall.value!.addEventListener('mousedown', inStage)
   container.value.addEventListener('mouseenter', () => {
     mouseOut.reverse()
   })
@@ -416,8 +412,8 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  window.removeEventListener('mousedown', inStage)
-  window.removeEventListener('mmouseup', outStage)
+  photoWall.value?.removeEventListener('mousedown', inStage)
+  window.removeEventListener('mouseup', outStage)
   window.removeEventListener('mousemove', moveMouse)
   window.removeEventListener('mousemove', mouseRotate)
   window.onmouseup = null
@@ -428,7 +424,7 @@ onUnmounted(() => {
 
 <template>
   <section class="w-screen h-screen relative" ref="container">
-    <canvas id="photo-canvas"></canvas>
+    <canvas ref="photoWall"></canvas>
 
     <div
       class="absolute top-0 left-0 z-10 w-screen h-screen bg-(--black) opacity-0"
@@ -443,7 +439,7 @@ onUnmounted(() => {
     />
 
     <div
-      class="bg-(--green) w-28 h-28 rounded-full absolute top-0 left-0 -translate-1/2 z-30 pointer-events-none"
+      class="bg-(--green) w-28 h-28 rounded-full absolute top-0 left-0 -translate-1/1 z-30 pointer-events-none"
       ref="mouse"
     >
       <div class="flex justify-center items-center p-3">

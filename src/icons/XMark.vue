@@ -60,10 +60,9 @@ onMounted(() => {
 
 watch(isOpen, () => {
   if (isOpen.value) {
-    click?.play()
+    click?.play(0)
     isClick.value = !isClick.value
   } else {
-    click?.reverse()
     setTimeout(() => {
       hover?.reverse()
     }, 500)

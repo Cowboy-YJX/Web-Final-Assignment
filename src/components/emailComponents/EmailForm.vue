@@ -3,10 +3,9 @@ import gsap from 'gsap'
 import { DURATION, EASE } from '@animation'
 
 import rightImg from '@assets/svg/work.svg'
-// 你的个人名片
-// import WeChat from '@assets/photos/QR/WeChat.jpg'
-// import QQ from '@assets/photos/QR/QQ.jpg'
-// import XiaoHongShu from '@assets/photos/QR/XiaoHongShu.jpg'
+import WeChat from '@assets/photos/QR/WeChat.jpg'
+import QQ from '@assets/photos/QR/QQ.jpg'
+import XiaoHongShu from '@assets/photos/QR/XiaoHongShu.jpg'
 
 import { onMounted } from 'vue'
 
@@ -18,23 +17,52 @@ onMounted(() => {
     const emailInput = document.querySelector<HTMLInputElement>('#userEmail')
     const needInput = document.querySelector<HTMLInputElement>('#userNeed')
 
-    const name = nameInput?.value
-    const email = emailInput?.value
-    const need = needInput?.value
+    if (!nameInput) return
+    if (!emailInput) return
+    if (!needInput) return
+
+    const name = nameInput.value
+    const email = emailInput.value
+    const need = needInput.value
+
+    const sendEmail = gsap.context((self) => {
+      self.add('success', () => {
+        const successAnim = gsap.timeline()
+        successAnim.to([nameInput, emailInput, needInput], {
+          xPercent: 125,
+          onComplete: () => {
+            nameInput.value = ''
+            emailInput.value = ''
+            needInput.value = ''
+          },
+        })
+        successAnim.set([nameInput, emailInput, needInput], {
+          xPercent: -125,
+        })
+        successAnim.to([nameInput, emailInput, needInput], {
+          xPercent: 0,
+        })
+      })
+
+      self.add('fault', () => {
+        gsap.to([nameInput, emailInput, needInput], {
+          keyframes: {
+            rotate: [0, -5, 0, 5, 0],
+          },
+          transformOrigin: 'center center',
+          duration: DURATION.base,
+          ease: EASE.breathe,
+          onStart: () => {
+            nameInput.value = ''
+            emailInput.value = ''
+            needInput.value = ''
+          },
+        })
+      })
+    })
 
     if (!name || !email || !need) {
-      nameInput!.value = ''
-      emailInput!.value = ''
-      needInput!.value = ''
-
-      gsap.to([nameInput, emailInput, needInput], {
-        keyframes: {
-          rotate: [0, -5, 0, 5, 0],
-        },
-        transformOrigin: 'center center',
-        duration: DURATION.base,
-        ease: EASE.breathe,
-      })
+      sendEmail.fault()
 
       return
     }
@@ -44,30 +72,19 @@ onMounted(() => {
     formData.append('email', email)
     formData.append('need', need)
 
-    // 你的API
-    fetch('', {
+    fetch('https://quickform.cn/api/9s1pujmolr', {
       method: 'POST',
       body: formData,
     })
       .then((res) => res.json)
-      .then((data) => console.log(data))
-      .catch((err) => console.log(err))
-
-    const successTl = gsap.timeline()
-    successTl.to([nameInput, emailInput, needInput], {
-      xPercent: 125,
-      onComplete: () => {
-        nameInput!.value = ''
-        emailInput!.value = ''
-        needInput!.value = ''
-      },
-    })
-    successTl.set([nameInput, emailInput, needInput], {
-      xPercent: -125,
-    })
-    successTl.to([nameInput, emailInput, needInput], {
-      xPercent: 0,
-    })
+      .then((data) => {
+        console.log(data)
+        sendEmail.success()
+      })
+      .catch((err) => {
+        console.error(err)
+        sendEmail.fault()
+      })
   }
 })
 </script>
@@ -115,15 +132,15 @@ onMounted(() => {
 
         <div class="w-full flex gap-[3vw] mt-5">
           <div class="font-ThinFit text-[14px] text-center">
-            <!-- <img :src="WeChat" alt="" class="w-20 mb-2" /> -->
+            <img :src="WeChat" alt="" class="w-20 mb-2" />
             WeChat
           </div>
           <div class="font-ThinFit text-[14px] text-center">
-            <!-- <img :src="QQ" alt="" class="w-20 mb-2" /> -->
+            <img :src="QQ" alt="" class="w-20 mb-2" />
             QQ
           </div>
           <div class="font-ThinFit text-[14px] text-center">
-            <!-- <img :src="XiaoHongShu" alt="" class="w-20 mb-2" /> -->
+            <img :src="XiaoHongShu" alt="" class="w-20 mb-2" />
             XiaoHongShu
           </div>
 
@@ -167,7 +184,7 @@ onMounted(() => {
     position: absolute;
     top: -40%;
     left: -0.5vh;
-    width: 100px;
+    width: 110.5%;
     height: 48px;
 
     background-color: var(--white);

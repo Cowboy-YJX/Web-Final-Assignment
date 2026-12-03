@@ -1,9 +1,10 @@
 import gsap from 'gsap'
 
-import { DURATION, EASE, prefersReducedMotion } from '@animation'
+import { prefersReducedMotion } from '@animation'
 
 /**
  * 图片进场：斜向进入转竖直展开 + 缩小。
+ * 总时长1s
  */
 export function imageLeftEnter(ele: Element) {
   // 降级：不设任何 clip-path，元素以完整矩形直接显示。
@@ -16,23 +17,26 @@ export function imageLeftEnter(ele: Element) {
   const imageTl = gsap.timeline()
 
   imageTl.to(ele, {
-    duration: DURATION.scene,
-    clipPath: 'polygon(100% 0%, 100% 100%, 80% 100%, 40% 0%)',
-    ease: EASE.in,
+    clipPath: 'polygon(100% 0%, 100% 100%, 70% 100%, 50% 0%)',
+    ease: 'power1.out',
   })
 
-  imageTl.to(ele, {
-    clipPath: 'polygon(100% 0%, 100% 100%, 0% 100%, 0% 0%)',
-    ease: EASE.outSoft,
-    duration: DURATION.base,
-  })
+  imageTl.to(
+    ele,
+    {
+      clipPath: 'polygon(100% 0%, 100% 100%, 0% 100%, 0% 0%)',
+      ease: 'power1.inOut',
+      duration: 0.55,
+    },
+    0.45,
+  )
 
   imageTl.from(
     ele,
     {
-      duration: DURATION.scene + DURATION.base,
-      scale: 2,
-      ease: EASE.outSoft,
+      duration: 1,
+      scale: 1.8,
+      ease: 'power1.inOut',
     },
     0,
   )

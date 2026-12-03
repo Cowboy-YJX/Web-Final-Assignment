@@ -9,10 +9,9 @@ import { imageLeftEnter } from '@utils/aniamtion/enterImage'
 import { textEnter, textEnterMask } from '@utils/aniamtion/enterText'
 
 import Logo from '@icons/Logo.vue'
+import happy from '@assets/photos/happy.jpg'
 
 import { onMounted, ref } from 'vue'
-
-import happy from '@assets/photos/happy.jpg'
 
 const container = ref<Element | null>(null)
 const outer = ref<Element | null>(null)
@@ -57,6 +56,7 @@ onMounted(() => {
   if (!head) return
   if (!tail) return
 
+  // 无限循环感谢语
   textLength.length = textPath.value.getTotalLength()
 
   const apply = (offset: number) => {
@@ -75,6 +75,7 @@ onMounted(() => {
     },
   })
 
+  // 横向滚动动画
   const horizon = gsap.to(outer.value, {
     scrollTrigger: {
       trigger: container.value,
@@ -84,10 +85,12 @@ onMounted(() => {
       pin: true,
     },
     xPercent: -66.6,
-    ease: EASE.linear,
+    // 两端慢，中间快，过渡更自然
+    ease: 'power1.inOut',
   })
 
-  const oneTitleTl = textEnterMask(oneTitle.value, 'lines', 'y')
+  const oneTitleTl = textEnter(oneTitle.value, 'chars', 'y', 0.01)
+  oneTitleTl?.pause(0)
   const oneTl = gsap.timeline({
     scrollTrigger: {
       trigger: one.value,
@@ -95,14 +98,16 @@ onMounted(() => {
       start: 'left left',
     },
   })
-  oneTl.add(oneTitleTl!)
   oneTl.from(
     logo.value,
     {
       yPercent: 20,
       opacity: 0,
+      onStart: () => {
+        oneTitleTl?.play(0)
+      },
     },
-    0.3,
+    0,
   )
 
   const tagText = SplitText.create(tags, { type: 'words' })
@@ -136,7 +141,7 @@ onMounted(() => {
     scrollTrigger: {
       trigger: two.value,
       containerAnimation: horizon,
-      start: 'left center',
+      start: 'left left',
     },
     onStart: () => {
       imageTl.play(0)
@@ -165,7 +170,7 @@ onMounted(() => {
     scrollTrigger: {
       trigger: two.value,
       scrub: true,
-      start: 'left 70%',
+      start: 'left 60%',
       containerAnimation: horizon,
     },
     onStart: () => {
@@ -177,7 +182,7 @@ onMounted(() => {
     scrollTrigger: {
       trigger: two.value,
       scrub: true,
-      start: 'left 75%',
+      start: 'left 55%',
       containerAnimation: horizon,
     },
     onStart: () => {
@@ -188,7 +193,7 @@ onMounted(() => {
     scrollTrigger: {
       trigger: two.value,
       scrub: true,
-      start: 'left 80%',
+      start: 'left 50%',
       containerAnimation: horizon,
     },
     onStart: () => {

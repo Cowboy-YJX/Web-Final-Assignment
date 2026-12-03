@@ -13,13 +13,11 @@
       "@animation/*": ["./src/animation/*"],
       "@assets/*": ["./src/assets/*"],
       "@components/*": ["./src/components/*"],
-      "@data/*": ["./src/data/*"],
       "@icons/*": ["./src/icons/*"],
-      "@interface": ["./src/interface/index.ts"],
-      "@interface/*": ["./src/interface/*"],
       "@stores/*": ["./src/stores/*"],
       "@utils/*": ["./src/utils/*"],
-      "@views/*": ["./src/views/*"]
+      "@views/*": ["./src/views/*"],
+      "@interface/*": ["./src/interface/*"]
     },
 
     // `vue-tsc --build` produces a .tsbuildinfo file for incremental type-checking.

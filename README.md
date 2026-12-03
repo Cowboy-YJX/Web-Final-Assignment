@@ -75,6 +75,12 @@
 - Skill 页的 pin 目标放在组件内部，并在 `onBeforeUnmount` 中 `revert()`，避免 `pin-spacer` 残留；
 - 路由切换时在绿幕覆盖后回到顶部，新页面在 `scrollTop = 0` 的状态下挂载。
 
+## 设计思路与借鉴
+
+- 总体配色参考 ![JIEJOE](https://www.jiejoe.com/home)
+- 部分设计思路参考 ![JIEJOE](https://www.jiejoe.com/home) 和 ![ERA-Residence](https://www.era-residence.com/)
+- 部分素材采用自 ![JIEJOE](https://www.jiejoe.com/home) 和 ![ERA-Residence](https://www.era-residence.com/)
+
 ## 快速开始
 
 ### 环境要求
@@ -196,7 +202,7 @@ index.html                      # 首屏 boot loader
 
 ### 3D 唱片背面
 
-唱片背面使用一层独立的透明 `MeshBasicMaterial`，把 `src/assets/texture/normal/record.png` 作为 `map` 叠加在金属背板上。这张图是黑线 + alpha 的纹路遮罩，并不是法线贴图；如果直接塞进 `normalMap`，alpha 会被忽略，看不到纹路。
+唱片背面使用一层独立的透明 `MeshBasicMaterial`，把 `src/assets/texture/groove/record.png` 作为 `map` 叠加在金属背板上。这张图是黑线 + alpha 的纹路遮罩，并不是法线贴图；如果直接塞进 `normalMap`，alpha 会被忽略，看不到纹路。
 
 ### Skill 图标喷泉
 

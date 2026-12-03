@@ -194,6 +194,16 @@ onMounted(() => {
   if (!path.value) return
   if (!canvas.value) return
 
+  gsap.from(canvas.value, {
+    delay: 0.8,
+    yPercent: 100,
+  })
+
+  gsap.from(flairArea.value, {
+    xPercent: -100,
+    delay: 0.8,
+  })
+
   horizon = gsap.to(rightBrand.value, {
     scrollTrigger: {
       trigger: container.value,

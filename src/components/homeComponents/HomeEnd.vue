@@ -139,7 +139,6 @@ function buildScene(): void {
     prev = link
   }
 
-  // 电话听筒：按 src/components/icons/PhoneIcon.vue 的 SVG 轮廓还原
   // 两端各一个圆形（听筒 / 话筒），中间由四段矩形拼出向上拱起的弧形手柄
   const earpiece = Matter.Bodies.circle(-42, 5, 17, { label: 'earpiece', density: 0.002 })
   const mouthpiece = Matter.Bodies.circle(42, 5, 17, { label: 'mouthpiece', density: 0.002 })

@@ -44,9 +44,7 @@ onMounted(() => {
   })
 
   changeHref = () => {
-    const currentHref = window.location.href.substring(
-      'http://'.length + window.location.host.length,
-    )
+    const currentHref = '/' + window.location.href.split('/').pop()
     for (const item of link) {
       navBtn[item.index]?.classList.remove('active')
       if (item.path == currentHref) {

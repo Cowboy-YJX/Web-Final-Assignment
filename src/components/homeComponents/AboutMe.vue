@@ -194,7 +194,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="relative min-h-[205vh] pt-[6vh]" ref="container">
+  <section class="relative min-h-[215vh] pt-[6vh]" ref="container">
     <div class="font-OutFit text-[4rem] text-center" ref="ask">
       WHAT <span class="text-(--green)">SKILLS</span> DO I HAVE
     </div>
@@ -204,7 +204,7 @@ onBeforeUnmount(() => {
       ?
     </div>
 
-    <svg class="w-screen absolute top-0 left-0" viewBox="0 0 1000 1200">
+    <svg class="w-screen absolute top-0 left-0" viewBox="0 0 1000 1260">
       <path
         d="M120 1 L886 1"
         fill="none"
@@ -215,7 +215,7 @@ onBeforeUnmount(() => {
         ref="horizon"
       ></path>
       <path
-        d="M499 130 L499 1199"
+        d="M499 130 L499 1259"
         fill="none"
         stroke-width="2"
         stroke-linecap="round"
@@ -246,7 +246,7 @@ onBeforeUnmount(() => {
     </div>
 
     <div
-      class="w-[50vw] absolute right-0 top-[80vh] font-OutFit text-[1.5rem] flex flex-col items-center"
+      class="w-[50vw] absolute right-0 top-[85vh] font-OutFit text-[1.5rem] flex flex-col items-center"
       ref="skillTwo"
     >
       I'M A<br />
@@ -258,7 +258,7 @@ onBeforeUnmount(() => {
     </div>
 
     <div
-      class="w-[50vw] absolute left-0 top-[135vh] font-OutFit text-[1.5rem] flex flex-col items-center"
+      class="w-[50vw] absolute left-0 top-[145vh] font-OutFit text-[1.5rem] flex flex-col items-center"
       ref="skillThree"
     >
       I'M A<br />
